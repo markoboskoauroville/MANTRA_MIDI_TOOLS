@@ -4,7 +4,7 @@ import SwiftUI
 import AppKit
 import Carbon.HIToolbox
 
-let VERSION = 6
+let VERSION = 7
 let APP_NAME = "MIDI Tools (Mantra)"
 let APP_SOURCE_DIR = "MANTRA_MIDI_TOOLS"   // its folder under ~/Developer (the shared MIDI modules look for helpers there)
 let RELEASES = "https://mantramiditools.pages.dev"
@@ -21,6 +21,8 @@ let GREEN = Color(red: 0x33/255, green: 0xD1/255, blue: 0x7A/255)
 let GREY = Color(red: 0x7A/255, green: 0x80/255, blue: 0x87/255)
 let AMBER = Color(red: 0xE8/255, green: 0xA3/255, blue: 0x3D/255)
 let INK = Color(red: 0x0B/255, green: 0x0D/255, blue: 0x10/255)
+// his apps' colour in the menu bar, the kit orange #e9853b (Marko, 26.12.2026): the one place it is written here
+let KIT_ORANGE = NSColor(srgbRed: 0xe9/255.0, green: 0x85/255.0, blue: 0x3b/255.0, alpha: 1)
 
 struct Word: View {
     let text: String; let on: Bool; let action: () -> Void

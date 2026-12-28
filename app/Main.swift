@@ -22,7 +22,7 @@ final class Umbrella: NSObject, ObservableObject, NSMenuDelegate {
         let shared = MidiShared.load()        // the MIDI modules' on / off is ONE state for both apps (MANTRA_MIDI_MODULES)
         for m in MODULES { on[m.id] = shared[m.id] ?? saved[m.id] ?? m.defaultOn }
         let menu = NSMenu(); menu.delegate = self; item.menu = menu
-        item.button?.title = "MIDI"; item.button?.toolTip = "MIDI Tools (Mantra): MIDI to MK Control and MIDI to Key Stroke"
+        item.button?.attributedTitle = Umbrella.barTitle(); item.button?.toolTip = "MIDI Tools (Mantra): MIDI to MK Control and MIDI to Key Stroke"
         HoverCard.attach(to: item, autoPipe: true) { [weak self] in
             guard let self = self else { return HoverCard.Content(name: "MIDI Tools (Mantra)", what: "", state: "") }
             return HoverCard.Content(name: "MIDI Tools (Mantra)", what: "MIDI to MK Control and MIDI to Key Stroke", state: (self.on.values.contains(true) ? "ON" : "OFF"), stateColor: .systemGreen, lines: ["Modules on: " + (self.on.filter { $0.value }.keys.sorted().joined(separator: ", ")), "Modules off: " + (self.on.filter { !$0.value }.keys.sorted().joined(separator: ", "))])
@@ -55,6 +55,31 @@ final class Umbrella: NSObject, ObservableObject, NSMenuDelegate {
             if liveFront() { HotKeys.shared.arm() } else { HotKeys.shared.disarm() }
         }
         rebindKeys(); paint()
+    }
+    // the mark in the menu bar: the word MIDI; it has no on / off state, so this is its one colour
+    static func barTitle() -> NSAttributedString {
+        NSAttributedString(string: "MIDI", attributes: [.font: NSFont.menuBarFont(ofSize: 0), .foregroundColor: KIT_ORANGE])
+    }
+    // tests/bar_colour_test.py: the title drawn into a bitmap, the colour of its most opaque pixel
+    static func drawnColour() -> String {
+        let title = barTitle(), size = title.size()
+        let w = Int(size.width.rounded(.up)) * 4, h = Int(size.height.rounded(.up)) * 4
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0)?.retagging(with: .sRGB),
+              let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return "no bitmap" }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = ctx
+        ctx.cgContext.scaleBy(x: 4, y: 4)
+        title.draw(at: .zero)
+        NSGraphicsContext.restoreGraphicsState()
+        var best: NSColor?
+        for x in 0..<w { for y in 0..<h {
+            if let c = rep.colorAt(x: x, y: y), c.alphaComponent > (best?.alphaComponent ?? 0.5) { best = c }
+        } }
+        guard let b = best else { return "nothing drawn" }
+        func n(_ v: CGFloat) -> Int { Int((v * 255).rounded()) }
+        return String(format: "#%02x%02x%02x", n(b.redComponent), n(b.greenComponent), n(b.blueComponent))
     }
     func setModule(_ id: String, _ v: Bool) {
         MidiHost.shared.setOn(id, v); on[id] = v   // shared: the host starts or stops the engine in the owner process
@@ -208,6 +233,7 @@ let SHOT = CommandLine.arguments.contains("--shot")
 @main enum Main {
     static func main() {
         let a = CommandLine.arguments
+        if a.contains("--print-bar-colour") { print(Umbrella.drawnColour()); exit(0) }   // tests/bar_colour_test.py
         guard let i = a.firstIndex(of: "--shot"), i + 2 < a.count else { AbletonLiveActions.main(); return }
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)

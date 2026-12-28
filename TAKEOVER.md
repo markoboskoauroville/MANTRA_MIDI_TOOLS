@@ -44,3 +44,10 @@ checked by the workflow): one source for both apps, one on / off state `~/.confi
 updater at start (`app/Updater.swift`), no app ON / OFF (the window's ✕ quits), the version once, the title once (`enforceOneTitle`), the app's log in
 ~/Library/Logs/MIDI Tools (Mantra)/app.log. The download page is made from the release: `app.zip` of the workflow, signed "Mantra Apps",
 `tools/make_dmg.sh` and `tools/deploy_site.sh` (no local build).
+
+## v7, 28.12.2026: the menu-bar word MIDI is orange
+
+The resting mark is the kit orange #e9853b (`KIT_ORANGE`, app/Common.swift). It has no on / off state. Test:
+`/usr/bin/python3 tests/bar_colour_test.py` asks the built app for the colour it draws (`--print-bar-colour`: prints and
+exits, nothing started). Built and signed on the Mac; the commit carries [skip ci], so the workflow does not replace the
+release's app.zip with a build of its own.
